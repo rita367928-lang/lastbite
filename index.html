@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LastBite — Спасём вкусное</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #fffaf5; color: #2d2d2d; padding: 20px; min-height: 100vh; }
+        .wrap { max-width: 900px; margin: 0 auto; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .logo h1 { font-size: 2rem; font-weight: 800; color: #e86c2c; letter-spacing: -0.03em; line-height: 1; }
+        .logo p { color: #666; font-size: 0.9rem; margin-top: 4px; }
+        
+        .auth-area { display: flex; align-items: center; gap: 10px; }
+        .user-badge { background: #e8f5e9; color: #2e8b57; padding: 8px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+        .auth-btn { background: #fff; border: 2px solid #e86c2c; color: #e86c2c; padding: 8px 16px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .auth-btn:hover { background: #e86c2c; color: #fff; }
+
+        .map-box { position: relative; background: #f2f7f2; border-radius: 24px; height: 220px; border: 2px solid #d0e0d0; overflow: hidden; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+        .road { position: absolute; background: #fff; opacity: 0.8; }
+        .road-h1 { top: 40%; left: 0; width: 100%; height: 20px; }
+        .road-v1 { top: 0; left: 30%; width: 18px; height: 100%; }
+        .road-v2 { top: 0; left: 70%; width: 14px; height: 100%; }
+
+        .pin { position: absolute; transform: translate(-50%, -100%); background: #e86c2c; color: #fff; padding: 6px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(232,108,44,0.4); transition: 0.2s; white-space: nowrap; z-index: 5; }
+        .pin::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid #e86c2c; }
+        .pin:hover { transform: translate(-50%, -110%) scale(1.05); }
+        .pin.green { background: #2e8b57; }
+        .pin.green::after { border-top-color: #2e8b57; }
+
+        .geo-info { position: absolute; bottom: 10px; left: 12px; background: rgba(255,255,255,0.9); padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: #333; z-index: 6;}
+
+        .section-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; color: #2d2d2d; }
+        .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+        
+        .place-card { background: #fff; border-radius: 20px; padding: 18px; border: 1px solid #eee; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+        .place-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .place-card.reserved { opacity: 0.55; filter: grayscale(0.4); }
+        
+        .place-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;}
+        .place-name { font-weight: 800; font-size: 1.05rem; }
+        .distance { font-size: 0.8rem; color: #888; font-weight: 600; background: #f5f5f5; padding: 3px 8px; border-radius: 10px;}
+        
+        .place-desc { font-size: 0.9rem; color: #555; margin-bottom: 12px; line-height: 1.4;}
+        .place-price { display: flex; align-items: center; gap: 10px; margin-bottom: 12px;}
+        .old-price { text-decoration: line-through; color: #aaa; font-size: 0.9rem;}
+        .new-price { font-size: 1.3rem; font-weight: 800; color: #e86c2c;}
+        
+        .reserve-btn { background: #2e8b57; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; text-align: center; }
+        .reserve-btn:hover { background: #236b42; }
+        .reserve-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        .reserved-label { background: #fbe9e7; color: #d84315; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-align: center; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 100; padding: 20px; }
+        .modal { background: #fff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+        .modal h3 { color: #e86c2c; margin-bottom: 10px; }
+        .modal p { font-size: 0.95rem; color: #555; margin-bottom: 15px; }
+        .modal .price-line { font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; }
+        .modal-btn { background: #e86c2c; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; width: 100%; cursor: pointer; margin-bottom: 8px;}
+        .modal-btn.cancel { background: #eee; color: #333; }
+        
+        .auth-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 1rem; margin-bottom: 12px; box-sizing: border-box; }
+        
+        .service-note { text-align: center; margin-top: 25px; font-size: 0.85rem; color: #888; }
+        .service-note b { color: #e86c2c; }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; align-items: flex-start; }
+            .map-box { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <div class="logo">
+            <h1>LastBite</h1>
+            <p>Спасай вкусное рядом с домом со скидкой до 70%</p>
+        </div>
+        <div class="auth-area" id="auth-area">
+            <button class="auth-btn" onclick="openAuth()">Войти</button>
+        </div>
+    </header>
+
+    <div class="map-box">
+        <div class="road road-h1"></div>
+        <div class="road road-v1"></div>
+        <div class="road road-v2"></div>
+
+        <div class="pin" style="top: 38%; left: 25%;" onclick="scrollToCard('c1')">🥐 Азбука Вкуса</div>
+        <div class="pin green" style="top: 58%; left: 60%;" onclick="scrollToCard('c2')">🍰 Хлеб и Соль</div>
+        <div class="pin" style="top: 25%; left: 75%;" onclick="scrollToCard('c3')">🥖 Булочная</div>
+        <div class="pin green" style="top: 75%; left: 35%;" onclick="scrollToCard('c4')">🧁 Кондитерская</div>
+
+        <div class="geo-info">📍 Ваше местоположение определено</div>
+    </div>
+
+    <div class="section-title">Свежие предложения рядом</div>
+
+    <div class="places" id="places-list">
+        <!-- СТАТИЧЕСКАЯ ОТРИСОВКА НА СЛУЧАЙ СБОЯ СКРИПТОВ -->
+        <div class="place-card" id="c1">
+            <div>
+                <div class="place-header">
+                    <div class="place-name">🥐 Азбука Вкуса</div>
+                    <div class="distance">350 м</div>
+                </div>
+                <div class="place-desc">Остался нераспроданный торт «Прага» и 3 круассана. Срок годности — до завтра.</div>
+                <div class="place-price">
+                    <span class="old-price">1200 ₽</span>
+                    <span class="new-price">450 ₽</span>
+                </div>
+            </div>
+            <button class="reserve-btn" onclick="openReserve('c1','Азбука Вкуса',450)">Забрать за 450 ₽</button>
+        </div>
+
+        <div class="place-card" id="c2">
+            <div>
+                <div class="place-header">
+                    <div class="place-name">🍰 Хлеб и Соль</div>
+                    <div class="distance">600 м</div>
+                </div>
+                <div class="place-desc">Чизкейк и корзиночки с ягодами. Осталось 2 набора.</div>
+                <div class="place-price">
+                    <span class="old-price">900 ₽</span>
+                    <span class="new-price">350 ₽</span>
+                </div>
+            </div>
+            <button class="reserve-btn" onclick="openReserve('c2','Хлеб и Соль',350)">Забрать за 350 ₽</button>
+        </div>
+
+        <div class="place-card" id="c3">
+            <div>
+                <div class="place-header">
+                    <div class="place-name">🥖 Булочная</div>
+                    <div class="distance">800 м</div>
+                </div>
+                <div class="place-desc">Свежий хлеб и слойки с вишней (4 шт.). Завтра уже не продадут.</div>
+                <div class="place-price">
+                    <span class="old-price">500 ₽</span>
+                    <span class="new-price">150 ₽</span>
+                </div>
+            </div>
+            <button class="reserve-btn" onclick="openReserve('c3','Булочная',150)">Забрать за 150 ₽</button>
+        </div>
+
+        <div class="place-card" id="c4">
+            <div>
+                <div class="place-header">
+                    <div class="place-name">🧁 Кондитерская</div>
+                    <div class="distance">1.1 км</div>
+                </div>
+                <div class="place-desc">Макаруны и мини-эклеры. Набор 6 штук.</div>
+                <div class="place-price">
+                    <span class="old-price">800 ₽</span>
+                    <span class="new-price">300 ₽</span>
+                </div>
+            </div>
+            <button class="reserve-btn" onclick="openReserve('c4','Кондитерская',300)">Забрать за 300 ₽</button>
+        </div>
+    </div>
+
+    <div class="service-note">
+        Сервис берёт <b>15%</b> с каждой сделки для развития платформы. Всё остальное получает заведение.
+    </div>
+</div>
+
+<!-- Модалка бронирования -->
+<div class="modal-overlay" id="reserve-modal">
+    <div class="modal">
+        <h3>Подтверждение брони</h3>
+        <p id="modal-text"></p>
+        <div class="price-line" id="modal-price"></div>
+        <button class="modal-btn" onclick="confirmReserve()">Подтвердить</button>
+        <button class="modal-btn cancel" onclick="closeModal('reserve-modal')">Отмена</button>
+    </div>
+</div>
+
+<!-- Модалка входа -->
+<div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+        <h3>Вход в LastBite</h3>
+        <p>Введите ваше имя, чтобы бронировать вкусное</p>
+        <input type="text" id="username-input" class="auth-input" placeholder="Ваше имя">
+        <button class="modal-btn" onclick="login()">Войти</button>
+        <button class="modal-btn cancel" onclick="closeModal('auth-modal')">Отмена</button>
+    </div>
+</div>
+
+<script>
+    let user = null;
+    let currentReserve = null; // { id, name, price }
+
+    try { user = localStorage.getItem('lb_user'); } catch(e) {}
+    let reserved = {};
+    try { reserved = JSON.parse(localStorage.getItem('lb_reserved')) || {}; } catch(e) {}
+
+    function renderAuth() {
+        const area = document.getElementById('auth-area');
+        if (user) {
+            area.innerHTML = `<div class="user-badge">👤 ${user}</div><button class="auth-btn" onclick="logout()">Выйти</button>`;
+        } else {
+            area.innerHTML = `<button class="auth-btn" onclick="openAuth()">Войти</button>`;
+        }
+    }
+
+    function updateCardsFromStorage() {
+        document.querySelectorAll('.place-card').forEach(card => {
+            const id = card.id;
+            const btn = card.querySelector('.reserve-btn');
+            const label = card.querySelector('.reserved-label');
+            if (reserved[id]) {
+                card.classList.add('reserved');
+                if (btn) btn.remove();
+                if (!label) {
+                    const div = document.createElement('div');
+                    div.className = 'reserved-label';
+                    div.innerText = `Забронировано (${reserved[id]})`;
+                    card.appendChild(div);
+                }
+            }
+        });
+    }
+
+    function openAuth() {
+        document.getElementById('auth-modal').style.display = 'flex';
+    }
+
+    function login() {
+        const val = document.getElementById('username-input').value.trim();
+        if (!val) return alert('Введите имя');
+        user = val;
+        try { localStorage.setItem('lb_user', user); } catch(e) {}
+        closeModal('auth-modal');
+        renderAuth();
+    }
+
+    function logout() {
+        user = null;
+        try { localStorage.removeItem('lb_user'); } catch(e) {}
+        renderAuth();
+    }
+
+    function openReserve(id, name, price) {
+        if (!user) {
+            alert('Сначала войдите в аккаунт, чтобы забронировать!');
+            openAuth();
+            return;
+        }
+        currentReserve = { id, name, price };
+        document.getElementById('modal-text').innerText = `Вы бронируете «${name}». Заберите в течение 2 часов.`;
+        document.getElementById('modal-price').innerText = price + " ₽";
+        document.getElementById('reserve-modal').style.display = 'flex';
+    }
+
+    function confirmReserve() {
+        if (!currentReserve) return;
+        reserved[currentReserve.id] = user;
+        try { localStorage.setItem('lb_reserved', JSON.stringify(reserved)); } catch(e) {}
+        const commission = Math.round(currentReserve.price * 0.15);
+        const toCafe = currentReserve.price - commission;
+        closeModal('reserve-modal');
+        updateCardsFromStorage();
+        alert(`Бронь подтверждена!\n\nПозиция: ${currentReserve.name}\nСтоимость: ${currentReserve.price} ₽\nКомиссия сервиса (15%): ${commission} ₽\nЗаведение получит: ${toCafe} ₽`);
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function scrollToCard(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    renderAuth();
+    updateCardsFromStorage();
+</script>
+</body>
+</html>
