@@ -27,7 +27,7 @@
         .place-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
         .place-card.reserved { opacity: 0.55; filter: grayscale(0.4); }
 
-        .product-photo { width: 100%; height: 160px; }
+        .product-photo { width: 100%; height: 150px; }
         .photo-croissant { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
         .photo-cheesecake { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
         .photo-bread { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
@@ -55,6 +55,17 @@
         .reserve-btn:hover { background: #236b42; }
         .reserved-label { background: #fbe9e7; color: #d84315; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-align: center; }
 
+        /* ОТЗЫВЫ */
+        .reviews-section { margin-top: 15px; border-top: 1px solid #eee; padding-top: 12px; }
+        .reviews-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; color: #2d2d2d; }
+        .review-item { background: #f9f9f9; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 0.82rem; }
+        .review-author { font-weight: 700; color: #1e88e5; }
+        .review-stars { color: #f5b301; letter-spacing: 1px; }
+        .review-text { color: #444; margin-top: 3px; }
+        .review-date { font-size: 0.7rem; color: #aaa; margin-top: 4px;}
+        .add-review-btn { background: #eef3ff; color: #1e88e5; border: 1px dashed #1e88e5; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; width: 100%; margin-top: 6px; }
+        .add-review-btn:hover { background: #e3ecff; }
+
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 200; padding: 20px; }
         .modal { background: #fff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; text-align: center; }
         .modal h3 { color: #e86c2c; margin-bottom: 10px; }
@@ -63,6 +74,11 @@
         .modal-btn { background: #e86c2c; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; width: 100%; cursor: pointer; margin-bottom: 8px; }
         .modal-btn.cancel { background: #eee; color: #333; }
         .auth-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 1rem; margin-bottom: 12px; box-sizing: border-box; }
+
+        .star-input { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+        .star-btn { font-size: 2rem; cursor: pointer; color: #ddd; transition: 0.2s; }
+        .star-btn.active { color: #f5b301; }
+        .textarea-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 0.95rem; margin-bottom: 12px; box-sizing: border-box; min-height: 80px; resize: vertical; font-family: inherit; }
 
         .service-note { text-align: center; margin-top: 25px; font-size: 0.85rem; color: #888; }
         .service-note b { color: #e86c2c; }
@@ -100,6 +116,11 @@
                     <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">450 ₽</span></div>
                 </div>
                 <button class="reserve-btn" onclick="openReserve('c1','Круассан (Азбука Вкуса)',450)">Забрать за 450 ₽</button>
+                <div class="reviews-section" id="reviews-c1">
+                    <div class="reviews-title">Отзывы</div>
+                    <div class="reviews-list" id="reviews-list-c1"></div>
+                    <button class="add-review-btn" onclick="openReview('c1')">+ Оставить отзыв</button>
+                </div>
             </div>
         </div>
 
@@ -120,6 +141,11 @@
                     <div class="place-price"><span class="old-price">900 ₽</span><span class="new-price">350 ₽</span></div>
                 </div>
                 <button class="reserve-btn" onclick="openReserve('c2','Чизкейк (Хлеб и Соль)',350)">Забрать за 350 ₽</button>
+                <div class="reviews-section" id="reviews-c2">
+                    <div class="reviews-title">Отзывы</div>
+                    <div class="reviews-list" id="reviews-list-c2"></div>
+                    <button class="add-review-btn" onclick="openReview('c2')">+ Оставить отзыв</button>
+                </div>
             </div>
         </div>
 
@@ -140,6 +166,11 @@
                     <div class="place-price"><span class="old-price">500 ₽</span><span class="new-price">150 ₽</span></div>
                 </div>
                 <button class="reserve-btn" onclick="openReserve('c3','Хлеб и слойки',150)">Забрать за 150 ₽</button>
+                <div class="reviews-section" id="reviews-c3">
+                    <div class="reviews-title">Отзывы</div>
+                    <div class="reviews-list" id="reviews-list-c3"></div>
+                    <button class="add-review-btn" onclick="openReview('c3')">+ Оставить отзыв</button>
+                </div>
             </div>
         </div>
 
@@ -160,6 +191,11 @@
                     <div class="place-price"><span class="old-price">800 ₽</span><span class="new-price">300 ₽</span></div>
                 </div>
                 <button class="reserve-btn" onclick="openReserve('c4','Макаруны',300)">Забрать за 300 ₽</button>
+                <div class="reviews-section" id="reviews-c4">
+                    <div class="reviews-title">Отзывы</div>
+                    <div class="reviews-list" id="reviews-list-c4"></div>
+                    <button class="add-review-btn" onclick="openReview('c4')">+ Оставить отзыв</button>
+                </div>
             </div>
         </div>
 
@@ -180,6 +216,11 @@
                     <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">420 ₽</span></div>
                 </div>
                 <button class="reserve-btn" onclick="openReserve('c5','Тирамису (Шоколадница)',420)">Забрать за 420 ₽</button>
+                <div class="reviews-section" id="reviews-c5">
+                    <div class="reviews-title">Отзывы</div>
+                    <div class="reviews-list" id="reviews-list-c5"></div>
+                    <button class="add-review-btn" onclick="openReview('c5')">+ Оставить отзыв</button>
+                </div>
             </div>
         </div>
     </div>
@@ -189,6 +230,7 @@
     </div>
 </div>
 
+<!-- Модалка бронирования -->
 <div class="modal-overlay" id="reserve-modal">
     <div class="modal">
         <h3>Подтверждение брони</h3>
@@ -199,6 +241,7 @@
     </div>
 </div>
 
+<!-- Модалка входа -->
 <div class="modal-overlay" id="auth-modal">
     <div class="modal">
         <h3>Вход в Ласт Байт</h3>
@@ -210,10 +253,30 @@
     </div>
 </div>
 
+<!-- Модалка отзыва -->
+<div class="modal-overlay" id="review-modal">
+    <div class="modal">
+        <h3>Оставить отзыв</h3>
+        <p id="review-place-name"></p>
+        <div class="star-input" id="star-input">
+            <span class="star-btn" data-star="1" onclick="setRating(1)">★</span>
+            <span class="star-btn" data-star="2" onclick="setRating(2)">★</span>
+            <span class="star-btn" data-star="3" onclick="setRating(3)">★</span>
+            <span class="star-btn" data-star="4" onclick="setRating(4)">★</span>
+            <span class="star-btn" data-star="5" onclick="setRating(5)">★</span>
+        </div>
+        <textarea id="review-text" class="textarea-input" placeholder="Напишите ваш отзыв..."></textarea>
+        <button class="modal-btn" onclick="submitReview()">Отправить</button>
+        <button class="modal-btn cancel" onclick="closeModal('review-modal')">Отмена</button>
+    </div>
+</div>
+
 <script>
-    let user = null, reserved = {}, currentReserve = null;
+    let user = null, reserved = {}, reviews = {}, currentReserve = null, currentReviewPlaceId = null, currentRating = 0;
+
     try { const s = localStorage.getItem('lb_user'); if (s) user = JSON.parse(s); } catch(e){}
     try { reserved = JSON.parse(localStorage.getItem('lb_reserved')) || {}; } catch(e){}
+    try { reviews = JSON.parse(localStorage.getItem('lb_reviews')) || {}; } catch(e){}
 
     function renderAuth() {
         const area = document.getElementById('auth-area');
@@ -221,10 +284,13 @@
             ? `<div class="user-badge">${user.name}</div><button class="auth-btn" onclick="logout()">Выйти</button>`
             : `<button class="auth-btn" onclick="openAuth()">Войти</button>`;
     }
+
     function openAuth() { document.getElementById('auth-modal').style.display = 'flex'; }
+
     function isValidContact(v) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(\+7|8)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/.test(v);
     }
+
     function login() {
         const name = document.getElementById('name-input').value.trim();
         const contact = document.getElementById('contact-input').value.trim();
@@ -235,6 +301,7 @@
         closeModal('auth-modal');
         renderAuth();
     }
+
     function logout() { user = null; localStorage.removeItem('lb_user'); renderAuth(); }
 
     function openReserve(id, name, price) {
@@ -244,6 +311,7 @@
         document.getElementById('modal-price').innerText = price + " ₽";
         document.getElementById('reserve-modal').style.display = 'flex';
     }
+
     function confirmReserve() {
         if (!currentReserve) return;
         reserved[currentReserve.id] = user.name;
@@ -252,7 +320,75 @@
         updateCardsFromStorage();
         alert(`Бронь подтверждена! ${currentReserve.name} — ${currentReserve.price} ₽`);
     }
+
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // --- ОТЗЫВЫ ---
+    function openReview(placeId) {
+        if (!user) { alert('Сначала войдите в аккаунт'); openAuth(); return; }
+        currentReviewPlaceId = placeId;
+        currentRating = 0;
+        document.getElementById('review-text').value = '';
+        document.getElementById('review-place-name').innerText = 'Товар: ' + document.getElementById(placeId).querySelector('.place-name').innerText;
+        setRatingVisual(0);
+        document.getElementById('review-modal').style.display = 'flex';
+    }
+
+    function setRating(n) {
+        currentRating = n;
+        setRatingVisual(n);
+    }
+
+    function setRatingVisual(n) {
+        document.querySelectorAll('.star-btn').forEach(star => {
+            const v = parseInt(star.getAttribute('data-star'));
+            star.classList.toggle('active', v <= n);
+        });
+    }
+
+    function submitReview() {
+        if (!currentRating) return alert('Поставьте оценку (1–5 звёзд)');
+        const text = document.getElementById('review-text').value.trim();
+        if (!text) return alert('Напишите текст отзыва');
+
+        if (!reviews[currentReviewPlaceId]) reviews[currentReviewPlaceId] = [];
+        const date = new Date().toLocaleDateString('ru-RU');
+        reviews[currentReviewPlaceId].push({
+            author: user.name,
+            rating: currentRating,
+            text: text,
+            date: date
+        });
+        try { localStorage.setItem('lb_reviews', JSON.stringify(reviews)); } catch(e){}
+
+        closeModal('review-modal');
+        renderReviews();
+    }
+
+    function renderReviews() {
+        document.querySelectorAll('.place-card').forEach(card => {
+            const id = card.id;
+            const list = document.getElementById('reviews-list-' + id);
+            if (!list) return;
+            list.innerHTML = '';
+            const items = reviews[id] || [];
+            if (items.length === 0) {
+                list.innerHTML = `<div style="font-size:0.8rem; color:#999; margin-bottom:8px;">Пока нет отзывов</div>`;
+            } else {
+                items.forEach(r => {
+                    const div = document.createElement('div');
+                    div.className = 'review-item';
+                    div.innerHTML = `
+                        <div class="review-author">${r.author}</div>
+                        <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+                        <div class="review-text">${r.text}</div>
+                        <div class="review-date">${r.date}</div>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+        });
+    }
 
     function updateCardsFromStorage() {
         document.querySelectorAll('.place-card').forEach(card => {
@@ -271,6 +407,7 @@
 
     renderAuth();
     updateCardsFromStorage();
+    renderReviews();
 </script>
 </body>
 </html>
