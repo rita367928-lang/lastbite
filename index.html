@@ -162,7 +162,6 @@
             <button class="reserve-btn" onclick="openReserve('c4','Кондитерская',300)">Забрать за 300 ₽</button>
         </div>
 
-        <!-- НОВАЯ КАРТОЧКА: ШОКОЛАДНИЦА -->
         <div class="place-card" id="c5">
             <div>
                 <div class="place-header">
@@ -195,29 +194,36 @@
     </div>
 </div>
 
-<!-- Модалка входа (по телефону или почте) -->
+<!-- Модалка входа (имя + телефон/почта) -->
 <div class="modal-overlay" id="auth-modal">
     <div class="modal">
         <h3>Вход в LastBite</h3>
-        <p>Введите номер телефона или почту для входа</p>
-        <input type="text" id="login-input" class="auth-input" placeholder="+7 999 123-45-67 или name@mail.ru">
+        <p>Введите ваше имя и контакт для бронирования</p>
+        <input type="text" id="name-input" class="auth-input" placeholder="Ваше имя (например, Рита)">
+        <input type="text" id="contact-input" class="auth-input" placeholder="+7 999 123-45-67 или name@mail.ru">
         <button class="modal-btn" onclick="login()">Войти</button>
         <button class="modal-btn cancel" onclick="closeModal('auth-modal')">Отмена</button>
     </div>
 </div>
 
 <script>
-    let user = null;
+    let user = null; // объект { name, contact }
     let currentReserve = null;
 
-    try { user = localStorage.getItem('lb_user'); } catch(e) {}
+    try {
+        const saved = localStorage.getItem('lb_user');
+        if (saved) user = JSON.parse(saved);
+    } catch(e) {}
     let reserved = {};
     try { reserved = JSON.parse(localStorage.getItem('lb_reserved')) || {}; } catch(e) {}
 
     function renderAuth() {
         const area = document.getElementById('auth-area');
         if (user) {
-            area.innerHTML = `<div class="user-badge">👤 ${user}</div><button class="auth-btn" onclick="logout()">Выйти</button>`;
+            area.innerHTML = `
+                <div class="user-badge">👤 ${user.name}</div>
+                <button class="auth-btn" onclick="logout()">Выйти</button>
+            `;
         } else {
             area.innerHTML = `<button class="auth-btn" onclick="openAuth()">Войти</button>`;
         }
@@ -244,21 +250,25 @@
         document.getElementById('auth-modal').style.display = 'flex';
     }
 
-    // Проверка формата: почта или телефон
-    function isValidLogin(value) {
+    function isValidContact(value) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^(\+7|8)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/;
         return emailRegex.test(value) || phoneRegex.test(value);
     }
 
     function login() {
-        const val = document.getElementById('login-input').value.trim();
-        if (!val) return alert('Введите почту или телефон');
-        if (!isValidLogin(val)) {
-            return alert('Некорректный формат. Введите телефон (например, +7 999 123-45-67) или почту (name@mail.ru)');
+        const name = document.getElementById('name-input').value.trim();
+        const contact = document.getElementById('contact-input').value.trim();
+
+        if (!name) return alert('Введите ваше имя!');
+        if (!contact) return alert('Введите телефон или почту!');
+        if (!isValidContact(contact)) {
+            return alert('Некорректный формат. Введите телефон (+7 999 123-45-67) или почту (name@mail.ru)');
         }
-        user = val;
-        try { localStorage.setItem('lb_user', user); } catch(e) {}
+
+        user = { name: name, contact: contact };
+        try { localStorage.setItem('lb_user', JSON.stringify(user)); } catch(e) {}
+
         closeModal('auth-modal');
         renderAuth();
     }
@@ -276,20 +286,20 @@
             return;
         }
         currentReserve = { id, name, price };
-        document.getElementById('modal-text').innerText = `Вы бронируете «${name}». Заберите в течение 2 часов.`;
+        document.getElementById('modal-text').innerText = `${user.name}, вы бронируете «${name}». Заберите в течение 2 часов.`;
         document.getElementById('modal-price').innerText = price + " ₽";
         document.getElementById('reserve-modal').style.display = 'flex';
     }
 
     function confirmReserve() {
         if (!currentReserve) return;
-        reserved[currentReserve.id] = user;
+        reserved[currentReserve.id] = user.name;
         try { localStorage.setItem('lb_reserved', JSON.stringify(reserved)); } catch(e) {}
         const commission = Math.round(currentReserve.price * 0.15);
         const toCafe = currentReserve.price - commission;
         closeModal('reserve-modal');
         updateCardsFromStorage();
-        alert(`Бронь подтверждена!\n\nПозиция: ${currentReserve.name}\nСтоимость: ${currentReserve.price} ₽\nКомиссия сервиса (15%): ${commission} ₽\nЗаведение получит: ${toCafe} ₽`);
+        alert(`Бронь подтверждена!\n\nИмя: ${user.name}\nПозиция: ${currentReserve.name}\nСтоимость: ${currentReserve.price} ₽\nКомиссия сервиса (15%): ${commission} ₽\nЗаведение получит: ${toCafe} ₽`);
     }
 
     function closeModal(id) {
