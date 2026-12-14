@@ -14,8 +14,47 @@
         .logo h1 { font-size: 2rem; font-weight: 800; color: #e86c2c; line-height: 1; }
         .logo p { color: #666; font-size: 0.9rem; margin-top: 4px; }
 
-        .auth-area { display: flex; align-items: center; gap: 10px; }
+        .auth-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; }
         .user-badge { background: #e8f5e9; color: #2e8b57; padding: 8px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+        
+        /* Значок бастисов */
+        .points-badge {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border: 2px solid #ffcc80;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+            user-select: none;
+        }
+        .points-badge:hover { background: #ffe8cc; }
+
+        /* Выпадающее окно (исправлено, не обрезается) */
+        .points-popup {
+            display: none;
+            position: fixed;
+            top: 85px;
+            left: 20px;
+            right: 20px;
+            max-width: 320px;
+            background: #fff;
+            border: 2px solid #ffcc80;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        .points-popup.open { display: block; }
+        .points-popup h4 { color: #e65100; margin-bottom: 8px; font-size: 1rem; }
+        .points-popup p { font-size: 0.82rem; color: #555; margin-bottom: 8px; line-height: 1.4; }
+        .points-popup .rate { font-weight: 800; color: #e86c2c; }
+
         .auth-btn { background: #fff; border: 2px solid #e86c2c; color: #e86c2c; padding: 8px 16px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
         .auth-btn:hover { background: #e86c2c; color: #fff; }
 
@@ -55,7 +94,6 @@
         .reserve-btn:hover { background: #236b42; }
         .reserved-label { background: #fbe9e7; color: #d84315; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-align: center; }
 
-        /* ОТЗЫВЫ */
         .reviews-section { margin-top: 15px; border-top: 1px solid #eee; padding-top: 12px; }
         .reviews-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; color: #2d2d2d; }
         .review-item { background: #f9f9f9; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 0.82rem; }
@@ -66,7 +104,7 @@
         .add-review-btn { background: #eef3ff; color: #1e88e5; border: 1px dashed #1e88e5; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; width: 100%; margin-top: 6px; }
         .add-review-btn:hover { background: #e3ecff; }
 
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 200; padding: 20px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
         .modal { background: #fff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; text-align: center; }
         .modal h3 { color: #e86c2c; margin-bottom: 10px; }
         .modal p { font-size: 0.95rem; color: #555; margin-bottom: 15px; }
@@ -80,20 +118,22 @@
         .star-btn.active { color: #f5b301; }
         .textarea-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 0.95rem; margin-bottom: 12px; box-sizing: border-box; min-height: 80px; resize: vertical; font-family: inherit; }
 
+        .points-info { background: #fff8e1; border: 1px dashed #ffb300; border-radius: 10px; padding: 10px; font-size: 0.85rem; margin-bottom: 12px; color: #795548;}
+        .points-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; margin-bottom: 10px; box-sizing: border-box; text-align: center;}
+
         .service-note { text-align: center; margin-top: 25px; font-size: 0.85rem; color: #888; }
         .service-note b { color: #e86c2c; }
     </style>
 </head>
 <body>
+
 <div class="wrap">
     <header>
         <div class="logo">
             <h1>Ласт Байт</h1>
             <p>Спасай вкусное рядом с домом со скидкой до 70%</p>
         </div>
-        <div class="auth-area" id="auth-area">
-            <button class="auth-btn" onclick="openAuth()">Войти</button>
-        </div>
+        <div class="auth-area" id="auth-area"></div>
     </header>
 
     <div class="section-title">Свежие предложения рядом</div>
@@ -119,7 +159,7 @@
                 <div class="reviews-section" id="reviews-c1">
                     <div class="reviews-title">Отзывы</div>
                     <div class="reviews-list" id="reviews-list-c1"></div>
-                    <button class="add-review-btn" onclick="openReview('c1')">+ Оставить отзыв</button>
+                    <button class="add-review-btn" onclick="openReview('c1')">+ Оставить отзыв (+10 бастисов)</button>
                 </div>
             </div>
         </div>
@@ -144,7 +184,7 @@
                 <div class="reviews-section" id="reviews-c2">
                     <div class="reviews-title">Отзывы</div>
                     <div class="reviews-list" id="reviews-list-c2"></div>
-                    <button class="add-review-btn" onclick="openReview('c2')">+ Оставить отзыв</button>
+                    <button class="add-review-btn" onclick="openReview('c2')">+ Оставить отзыв (+10 бастисов)</button>
                 </div>
             </div>
         </div>
@@ -169,7 +209,7 @@
                 <div class="reviews-section" id="reviews-c3">
                     <div class="reviews-title">Отзывы</div>
                     <div class="reviews-list" id="reviews-list-c3"></div>
-                    <button class="add-review-btn" onclick="openReview('c3')">+ Оставить отзыв</button>
+                    <button class="add-review-btn" onclick="openReview('c3')">+ Оставить отзыв (+10 бастисов)</button>
                 </div>
             </div>
         </div>
@@ -194,7 +234,7 @@
                 <div class="reviews-section" id="reviews-c4">
                     <div class="reviews-title">Отзывы</div>
                     <div class="reviews-list" id="reviews-list-c4"></div>
-                    <button class="add-review-btn" onclick="openReview('c4')">+ Оставить отзыв</button>
+                    <button class="add-review-btn" onclick="openReview('c4')">+ Оставить отзыв (+10 бастисов)</button>
                 </div>
             </div>
         </div>
@@ -219,7 +259,7 @@
                 <div class="reviews-section" id="reviews-c5">
                     <div class="reviews-title">Отзывы</div>
                     <div class="reviews-list" id="reviews-list-c5"></div>
-                    <button class="add-review-btn" onclick="openReview('c5')">+ Оставить отзыв</button>
+                    <button class="add-review-btn" onclick="openReview('c5')">+ Оставить отзыв (+10 бастисов)</button>
                 </div>
             </div>
         </div>
@@ -236,6 +276,8 @@
         <h3>Подтверждение брони</h3>
         <p id="modal-text"></p>
         <div class="price-line" id="modal-price"></div>
+        <div class="points-info" id="points-info">У вас есть <b>0</b> бастисов. Введите, сколько списать (1 бастис = 1 ₽).</div>
+        <input type="number" id="points-input" class="points-input" min="0" placeholder="Сколько списать бастисов?">
         <button class="modal-btn" onclick="confirmReserve()">Подтвердить</button>
         <button class="modal-btn cancel" onclick="closeModal('reserve-modal')">Отмена</button>
     </div>
@@ -266,7 +308,7 @@
             <span class="star-btn" data-star="5" onclick="setRating(5)">★</span>
         </div>
         <textarea id="review-text" class="textarea-input" placeholder="Напишите ваш отзыв..."></textarea>
-        <button class="modal-btn" onclick="submitReview()">Отправить</button>
+        <button class="modal-btn" onclick="submitReview()">Отправить (+10 бастисов)</button>
         <button class="modal-btn cancel" onclick="closeModal('review-modal')">Отмена</button>
     </div>
 </div>
@@ -278,12 +320,46 @@
     try { reserved = JSON.parse(localStorage.getItem('lb_reserved')) || {}; } catch(e){}
     try { reviews = JSON.parse(localStorage.getItem('lb_reviews')) || {}; } catch(e){}
 
+    let points = 0;
+    try { points = parseInt(localStorage.getItem('lb_points')) || 0; } catch(e){}
+
     function renderAuth() {
         const area = document.getElementById('auth-area');
-        area.innerHTML = user
-            ? `<div class="user-badge">${user.name}</div><button class="auth-btn" onclick="logout()">Выйти</button>`
-            : `<button class="auth-btn" onclick="openAuth()">Войти</button>`;
+        const pointsHtml = `
+            <div class="points-badge" id="points-badge" onclick="togglePointsPopup()">${points} бастисов</div>
+            <div class="points-popup" id="points-popup">
+                <h4>Что такое бастисы?</h4>
+                <p>Бастисы — это бонусные баллы за активность на сайте.</p>
+                <p>Вы получаете <b>+10 бастисов</b> за каждый отзыв и <b>+10%</b> от суммы заказа.</p>
+                <p><span class="rate">1 бастис = 1 ₽</span> — их можно списать при бронировании.</p>
+            </div>
+        `;
+        if (user) {
+            area.innerHTML = `
+                <div class="user-badge">${user.name}</div>
+                ${pointsHtml}
+                <button class="auth-btn" onclick="logout()">Выйти</button>
+            `;
+        } else {
+            area.innerHTML = `
+                ${pointsHtml}
+                <button class="auth-btn" onclick="openAuth()">Войти</button>
+            `;
+        }
     }
+
+    function togglePointsPopup() {
+        document.getElementById('points-popup').classList.toggle('open');
+    }
+
+    document.addEventListener('click', function(e) {
+        const popup = document.getElementById('points-popup');
+        const badge = document.getElementById('points-badge');
+        if (!popup || !badge) return;
+        if (!popup.contains(e.target) && !badge.contains(e.target)) {
+            popup.classList.remove('open');
+        }
+    });
 
     function openAuth() { document.getElementById('auth-modal').style.display = 'flex'; }
 
@@ -309,21 +385,39 @@
         currentReserve = { id, name, price };
         document.getElementById('modal-text').innerText = `${user.name}, вы бронируете «${name}». Заберите в течение 2 часов.`;
         document.getElementById('modal-price').innerText = price + " ₽";
+        document.getElementById('points-info').innerHTML = `У вас есть <b>${points}</b> бастисов. Введите, сколько списать (1 бастис = 1 ₽).`;
+        document.getElementById('points-input').value = '';
+        document.getElementById('points-input').max = points;
         document.getElementById('reserve-modal').style.display = 'flex';
     }
 
     function confirmReserve() {
         if (!currentReserve) return;
+
+        const toSpend = parseInt(document.getElementById('points-input').value) || 0;
+        if (toSpend < 0) return alert('Бастисы не могут быть отрицательными');
+        if (toSpend > points) return alert('У вас недостаточно бастисов');
+        if (toSpend > currentReserve.price) return alert('Бастисов не может быть больше стоимости');
+
+        points -= toSpend;
+        try { localStorage.setItem('lb_points', points); } catch(e){}
+
+        const finalPrice = currentReserve.price - toSpend;
         reserved[currentReserve.id] = user.name;
         try { localStorage.setItem('lb_reserved', JSON.stringify(reserved)); } catch(e){}
+
+        const earned = Math.round(finalPrice * 0.10);
+        points += earned;
+        try { localStorage.setItem('lb_points', points); } catch(e){}
+
         closeModal('reserve-modal');
         updateCardsFromStorage();
-        alert(`Бронь подтверждена! ${currentReserve.name} — ${currentReserve.price} ₽`);
+        renderAuth();
+        alert(`Бронь подтверждена!\n\nВы списали: ${toSpend} бастисов\nИтоговая цена: ${finalPrice} ₽\nНачислено бастисов за заказ: +${earned}`);
     }
 
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    // --- ОТЗЫВЫ ---
     function openReview(placeId) {
         if (!user) { alert('Сначала войдите в аккаунт'); openAuth(); return; }
         currentReviewPlaceId = placeId;
@@ -334,10 +428,7 @@
         document.getElementById('review-modal').style.display = 'flex';
     }
 
-    function setRating(n) {
-        currentRating = n;
-        setRatingVisual(n);
-    }
+    function setRating(n) { currentRating = n; setRatingVisual(n); }
 
     function setRatingVisual(n) {
         document.querySelectorAll('.star-btn').forEach(star => {
@@ -360,6 +451,11 @@
             date: date
         });
         try { localStorage.setItem('lb_reviews', JSON.stringify(reviews)); } catch(e){}
+
+        points += 10;
+        try { localStorage.setItem('lb_points', points); } catch(e){}
+        renderAuth();
+        alert('Спасибо за отзыв! Вам начислено +10 бастисов');
 
         closeModal('review-modal');
         renderReviews();
