@@ -51,7 +51,6 @@
         
         .reserve-btn { background: #2e8b57; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; text-align: center; }
         .reserve-btn:hover { background: #236b42; }
-        .reserve-btn:disabled { background: #ccc; cursor: not-allowed; }
 
         .reserved-label { background: #fbe9e7; color: #d84315; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-align: center; }
 
@@ -91,10 +90,11 @@
         <div class="road road-v1"></div>
         <div class="road road-v2"></div>
 
-        <div class="pin" style="top: 38%; left: 25%;" onclick="scrollToCard('c1')">🥐 Азбука Вкуса</div>
-        <div class="pin green" style="top: 58%; left: 60%;" onclick="scrollToCard('c2')">🍰 Хлеб и Соль</div>
+        <div class="pin" style="top: 38%; left: 20%;" onclick="scrollToCard('c1')">🥐 Азбука Вкуса</div>
+        <div class="pin green" style="top: 55%; left: 55%;" onclick="scrollToCard('c2')">🍰 Хлеб и Соль</div>
         <div class="pin" style="top: 25%; left: 75%;" onclick="scrollToCard('c3')">🥖 Булочная</div>
         <div class="pin green" style="top: 75%; left: 35%;" onclick="scrollToCard('c4')">🧁 Кондитерская</div>
+        <div class="pin" style="top: 30%; left: 45%;" onclick="scrollToCard('c5')">🍫 Шоколадница</div>
 
         <div class="geo-info">📍 Ваше местоположение определено</div>
     </div>
@@ -102,7 +102,6 @@
     <div class="section-title">Свежие предложения рядом</div>
 
     <div class="places" id="places-list">
-        <!-- СТАТИЧЕСКАЯ ОТРИСОВКА НА СЛУЧАЙ СБОЯ СКРИПТОВ -->
         <div class="place-card" id="c1">
             <div>
                 <div class="place-header">
@@ -162,6 +161,22 @@
             </div>
             <button class="reserve-btn" onclick="openReserve('c4','Кондитерская',300)">Забрать за 300 ₽</button>
         </div>
+
+        <!-- НОВАЯ КАРТОЧКА: ШОКОЛАДНИЦА -->
+        <div class="place-card" id="c5">
+            <div>
+                <div class="place-header">
+                    <div class="place-name">🍫 Шоколадница</div>
+                    <div class="distance">450 м</div>
+                </div>
+                <div class="place-desc">Осталось 2 десерта «Тирамису» и 3 круассана с миндалём. Скидка 65%.</div>
+                <div class="place-price">
+                    <span class="old-price">1200 ₽</span>
+                    <span class="new-price">420 ₽</span>
+                </div>
+            </div>
+            <button class="reserve-btn" onclick="openReserve('c5','Шоколадница',420)">Забрать за 420 ₽</button>
+        </div>
     </div>
 
     <div class="service-note">
@@ -180,12 +195,12 @@
     </div>
 </div>
 
-<!-- Модалка входа -->
+<!-- Модалка входа (по телефону или почте) -->
 <div class="modal-overlay" id="auth-modal">
     <div class="modal">
         <h3>Вход в LastBite</h3>
-        <p>Введите ваше имя, чтобы бронировать вкусное</p>
-        <input type="text" id="username-input" class="auth-input" placeholder="Ваше имя">
+        <p>Введите номер телефона или почту для входа</p>
+        <input type="text" id="login-input" class="auth-input" placeholder="+7 999 123-45-67 или name@mail.ru">
         <button class="modal-btn" onclick="login()">Войти</button>
         <button class="modal-btn cancel" onclick="closeModal('auth-modal')">Отмена</button>
     </div>
@@ -193,7 +208,7 @@
 
 <script>
     let user = null;
-    let currentReserve = null; // { id, name, price }
+    let currentReserve = null;
 
     try { user = localStorage.getItem('lb_user'); } catch(e) {}
     let reserved = {};
@@ -211,12 +226,11 @@
     function updateCardsFromStorage() {
         document.querySelectorAll('.place-card').forEach(card => {
             const id = card.id;
-            const btn = card.querySelector('.reserve-btn');
-            const label = card.querySelector('.reserved-label');
             if (reserved[id]) {
                 card.classList.add('reserved');
+                const btn = card.querySelector('.reserve-btn');
                 if (btn) btn.remove();
-                if (!label) {
+                if (!card.querySelector('.reserved-label')) {
                     const div = document.createElement('div');
                     div.className = 'reserved-label';
                     div.innerText = `Забронировано (${reserved[id]})`;
@@ -230,9 +244,19 @@
         document.getElementById('auth-modal').style.display = 'flex';
     }
 
+    // Проверка формата: почта или телефон
+    function isValidLogin(value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^(\+7|8)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/;
+        return emailRegex.test(value) || phoneRegex.test(value);
+    }
+
     function login() {
-        const val = document.getElementById('username-input').value.trim();
-        if (!val) return alert('Введите имя');
+        const val = document.getElementById('login-input').value.trim();
+        if (!val) return alert('Введите почту или телефон');
+        if (!isValidLogin(val)) {
+            return alert('Некорректный формат. Введите телефон (например, +7 999 123-45-67) или почту (name@mail.ru)');
+        }
         user = val;
         try { localStorage.setItem('lb_user', user); } catch(e) {}
         closeModal('auth-modal');
