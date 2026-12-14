@@ -23,28 +23,29 @@
 
         .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 
-        .place-card { background: #fff; border-radius: 20px; padding: 18px; border: 1px solid #eee; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+        .place-card { background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid #eee; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; transition: 0.2s; }
         .place-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
         .place-card.reserved { opacity: 0.55; filter: grayscale(0.4); }
 
-        .place-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-        .place-name { font-weight: 800; font-size: 1.05rem; }
+        .product-photo { width: 100%; height: 160px; }
+        .photo-croissant { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .photo-cheesecake { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .photo-bread { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+        .photo-macarons { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+        .photo-tiramisu { background: linear-gradient(135deg, #d4a373 0%, #8b5e3c 100%); }
 
+        .place-content { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1; }
+        .place-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .place-name { font-weight: 800; font-size: 1.05rem; }
         .place-desc { font-size: 0.9rem; color: #555; margin-bottom: 12px; line-height: 1.4; }
 
-        .metro-info {
-            background: #f5f9ff;
-            border-left: 4px solid #1e88e5;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-            color: #333;
-            line-height: 1.4;
-        }
+        .metro-info { background: #f5f9ff; border-left: 4px solid #1e88e5; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.85rem; color: #333; line-height: 1.4; }
         .metro-line { font-weight: 700; color: #1e88e5; margin-bottom: 3px; }
         .address-line { color: #666; }
         .walk-time { display: inline-block; margin-top: 4px; background: #e3f2fd; color: #1565c0; padding: 2px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+
+        .official-link { display: inline-block; margin-top: 8px; font-size: 0.82rem; color: #1e88e5; text-decoration: none; font-weight: 700; }
+        .official-link:hover { text-decoration: underline; }
 
         .place-price { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .old-price { text-decoration: line-through; color: #aaa; font-size: 0.9rem; }
@@ -52,7 +53,6 @@
 
         .reserve-btn { background: #2e8b57; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; text-align: center; }
         .reserve-btn:hover { background: #236b42; }
-
         .reserved-label { background: #fbe9e7; color: #d84315; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; text-align: center; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 200; padding: 20px; }
@@ -83,74 +83,104 @@
     <div class="section-title">Свежие предложения рядом</div>
 
     <div class="places" id="places-list">
+        <!-- Карточка 1 -->
         <div class="place-card" id="c1">
-            <div>
-                <div class="place-header"><div class="place-name">🥐 Азбука Вкуса</div></div>
-                <div class="place-desc">Остался нераспроданный торт «Прага» и 3 круассана. Срок годности — до завтра.</div>
-                <div class="metro-info">
-                    <div class="metro-line">🚇 м. Арбатская</div>
-                    <div class="address-line">ул. Воздвиженка, 10</div>
-                    <span class="walk-time">🚶 4 мин пешком</span>
+            <div class="product-photo photo-croissant"></div>
+            <div class="place-content">
+                <div>
+                    <div class="place-header"><div class="place-name">Круассан (Азбука Вкуса)</div></div>
+                    <div class="place-desc">Остался нераспроданный торт «Прага» и 3 круассана.</div>
+                    <div class="metro-info">
+                        <div class="metro-line">м. Арбатская</div>
+                        <div class="address-line">ул. Воздвиженка, 10</div>
+                        <span class="walk-time">4 мин пешком</span>
+                        <br>
+                        <a href="https://av.ru/catalog/bakery/" target="_blank" rel="noopener noreferrer" class="official-link">Открыть выпечку на av.ru</a>
+                    </div>
+                    <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">450 ₽</span></div>
                 </div>
-                <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">450 ₽</span></div>
+                <button class="reserve-btn" onclick="openReserve('c1','Круассан (Азбука Вкуса)',450)">Забрать за 450 ₽</button>
             </div>
-            <button class="reserve-btn" onclick="openReserve('c1','Азбука Вкуса',450)">Забрать за 450 ₽</button>
         </div>
 
+        <!-- Карточка 2 -->
         <div class="place-card" id="c2">
-            <div>
-                <div class="place-header"><div class="place-name">🍰 Хлеб и Соль</div></div>
-                <div class="place-desc">Чизкейк и корзиночки с ягодами. Осталось 2 набора.</div>
-                <div class="metro-info">
-                    <div class="metro-line">🚇 м. Пушкинская</div>
-                    <div class="address-line">Тверская ул., 18</div>
-                    <span class="walk-time">🚶 6 мин пешком</span>
+            <div class="product-photo photo-cheesecake"></div>
+            <div class="place-content">
+                <div>
+                    <div class="place-header"><div class="place-name">Чизкейк (Хлеб и Соль)</div></div>
+                    <div class="place-desc">Чизкейк и корзиночки с ягодами. Осталось 2 набора.</div>
+                    <div class="metro-info">
+                        <div class="metro-line">м. Пушкинская</div>
+                        <div class="address-line">Тверская ул., 18</div>
+                        <span class="walk-time">6 мин пешком</span>
+                        <br>
+                        <a href="https://hlebesol.ru/catalog/" target="_blank" rel="noopener noreferrer" class="official-link">Открыть десерты на hlebesol.ru</a>
+                    </div>
+                    <div class="place-price"><span class="old-price">900 ₽</span><span class="new-price">350 ₽</span></div>
                 </div>
-                <div class="place-price"><span class="old-price">900 ₽</span><span class="new-price">350 ₽</span></div>
+                <button class="reserve-btn" onclick="openReserve('c2','Чизкейк (Хлеб и Соль)',350)">Забрать за 350 ₽</button>
             </div>
-            <button class="reserve-btn" onclick="openReserve('c2','Хлеб и Соль',350)">Забрать за 350 ₽</button>
         </div>
 
+        <!-- Карточка 3 -->
         <div class="place-card" id="c3">
-            <div>
-                <div class="place-header"><div class="place-name">🥖 Булочная</div></div>
-                <div class="place-desc">Свежий хлеб и слойки с вишней (4 шт.). Завтра уже не продадут.</div>
-                <div class="metro-info">
-                    <div class="metro-line">🚇 м. Кропоткинская</div>
-                    <div class="address-line">Гоголевский бульвар, 5</div>
-                    <span class="walk-time">🚶 8 мин пешком</span>
+            <div class="product-photo photo-bread"></div>
+            <div class="place-content">
+                <div>
+                    <div class="place-header"><div class="place-name">Хлеб и слойки (Булочная)</div></div>
+                    <div class="place-desc">Свежий хлеб и слойки с вишней (4 шт.).</div>
+                    <div class="metro-info">
+                        <div class="metro-line">м. Кропоткинская</div>
+                        <div class="address-line">Гоголевский бульвар, 5</div>
+                        <span class="walk-time">8 мин пешком</span>
+                        <br>
+                        <a href="https://www.fvolchek.ru" target="_blank" rel="noopener noreferrer" class="official-link">Открыть сайт fvolchek.ru</a>
+                    </div>
+                    <div class="place-price"><span class="old-price">500 ₽</span><span class="new-price">150 ₽</span></div>
                 </div>
-                <div class="place-price"><span class="old-price">500 ₽</span><span class="new-price">150 ₽</span></div>
+                <button class="reserve-btn" onclick="openReserve('c3','Хлеб и слойки',150)">Забрать за 150 ₽</button>
             </div>
-            <button class="reserve-btn" onclick="openReserve('c3','Булочная',150)">Забрать за 150 ₽</button>
         </div>
 
+        <!-- Карточка 4 -->
         <div class="place-card" id="c4">
-            <div>
-                <div class="place-header"><div class="place-name">🧁 Кондитерская</div></div>
-                <div class="place-desc">Макаруны и мини-эклеры. Набор 6 штук.</div>
-                <div class="metro-info">
-                    <div class="metro-line">🚇 м. Маяковская</div>
-                    <div class="address-line">Большая Садовая, 3</div>
-                    <span class="walk-time">🚶 11 мин пешком</span>
+            <div class="product-photo photo-macarons"></div>
+            <div class="place-content">
+                <div>
+                    <div class="place-header"><div class="place-name">Макаруны (Кондитерская)</div></div>
+                    <div class="place-desc">Макаруны и мини-эклеры. Набор 6 штук.</div>
+                    <div class="metro-info">
+                        <div class="metro-line">м. Маяковская</div>
+                        <div class="address-line">Большая Садовая, 3</div>
+                        <span class="walk-time">11 мин пешком</span>
+                        <br>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="official-link">Открыть страницу кондитерской</a>
+                    </div>
+                    <div class="place-price"><span class="old-price">800 ₽</span><span class="new-price">300 ₽</span></div>
                 </div>
-                <div class="place-price"><span class="old-price">800 ₽</span><span class="new-price">300 ₽</span></div>
+                <button class="reserve-btn" onclick="openReserve('c4','Макаруны',300)">Забрать за 300 ₽</button>
             </div>
-            <button class="reserve-btn" onclick="openReserve('c4','Кондитерская',300)">Забрать за 300 ₽</button>
         </div>
 
+        <!-- Карточка 5 -->
         <div class="place-card" id="c5">
-            <div>
-                <div class="place-header"><div class="place-name">🍫 Шоколадница</div></div>
-                <div class="place-desc">Осталось 2 десерта «Тирамису» и 3 круассана с миндалём. Скидка 65%.</div>
-                <div class="metro-info">
-                    <div class="metro-line">🚇 м. Охотный Ряд</div>
-                    <div class="address-line">ул. Тверская, 4</div>
-                    <span class="walk-time">🚶 3 мин пешком</span>
+            <div class="product-photo photo-tiramisu"></div>
+            <div class="place-content">
+                <div>
+                    <div class="place-header"><div class="place-name">Тирамису (Шоколадница)</div></div>
+                    <div class="place-desc">Осталось 2 десерта «Тирамису» и 3 круассана с миндалём.</div>
+                    <div class="metro-info">
+                        <div class="metro-line">м. Охотный Ряд</div>
+                        <div class="address-line">ул. Тверская, 4</div>
+                        <span class="walk-time">3 мин пешком</span>
+                        <br>
+                        <a href="https://shoko.ru/menu/" target="_blank" rel="noopener noreferrer" class="official-link">Открыть меню на shoko.ru</a>
+                    </div>
+                    <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">420 ₽</span></div>
                 </div>
-                <div class="place-price"><span class="old-price">1200 ₽</span><span class="new-price">420 ₽</span></div>
+                <button class="reserve-btn" onclick="openReserve('c5','Тирамису (Шоколадница)',420)">Забрать за 420 ₽</button>
             </div>
-            <button class="reserve-btn" onclick="openReserve('c5','Шоколадница',420)">Забрать за 420 ₽</button>
         </div>
     </div>
 
@@ -188,7 +218,7 @@
     function renderAuth() {
         const area = document.getElementById('auth-area');
         area.innerHTML = user
-            ? `<div class="user-badge">👤 ${user.name}</div><button class="auth-btn" onclick="logout()">Выйти</button>`
+            ? `<div class="user-badge">${user.name}</div><button class="auth-btn" onclick="logout()">Выйти</button>`
             : `<button class="auth-btn" onclick="openAuth()">Войти</button>`;
     }
     function openAuth() { document.getElementById('auth-modal').style.display = 'flex'; }
